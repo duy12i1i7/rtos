@@ -301,10 +301,10 @@ if frame_id % 3 == 0:
 
 | Khía cạnh | Công nghệ | Đánh giá |
 |-----------|-----------|----------|
-| **Scheduling** | Priority Queue + Dual-Path | ⭐⭐⭐⭐ Rất tốt |
-| **OS** | Docker + asyncio (Soft RT) | ⭐⭐⭐ Khá |
-| **Database** | Redis in-memory + local cache | ⭐⭐⭐⭐⭐ Xuất sắc |
-| **Communication** | WebSocket + WebRTC | ⭐⭐⭐⭐ Rất tốt |
+| **Scheduling** | Priority Queue + Dual-Path | ⭐⭐⭐⭐ |
+| **OS** | Docker + asyncio (Soft RT) | ⭐⭐⭐ |
+| **Database** | Redis in-memory + local cache | ⭐⭐⭐⭐⭐ |
+| **Communication** | WebSocket + WebRTC | ⭐⭐⭐⭐ |
 
 ### Performance Metrics
 
