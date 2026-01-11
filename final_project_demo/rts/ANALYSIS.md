@@ -120,7 +120,7 @@ File: [collector.py](file:///Users/udy/rtos/final_project_demo/rts/edge-ai/metri
 class MetricsCollector:
     def __init__(self, window_size: int = 1000):
         self._lock = threading.Lock()  # Thread-safe access
-        
+
     def record_frame(self):
         with self._lock:
             self._counters["frames_processed"] += 1
@@ -148,15 +148,15 @@ Dự án sử dụng **Redis 7-Alpine** làm real-time database chính.
 ```mermaid
 graph TB
     subgraph Redis
-        A[rts:gallery<br/>SET - Person IDs]
-        B[rts:person:{id}<br/>HASH - Person Data]
-        C[Embedding Bytes]
+        A["rts:gallery<br/>SET - Person IDs"]
+        B["rts:person:{id}<br/>HASH - Person Data"]
+        C["Embedding Bytes"]
     end
-    
-    D[Edge-AI] --> |Load Gallery| A
-    D --> |Get Person| B
-    E[API] --> |CRUD Operations| A
-    E --> |Store Embedding| B
+
+    D["Edge-AI"] -->|Load Gallery| A
+    D -->|Get Person| B
+    E["API"] -->|CRUD Operations| A
+    E -->|Store Embedding| B
 ```
 
 ### Cấu Trúc Dữ Liệu
@@ -184,7 +184,7 @@ class GalleryStore:
     def __init__(self):
         # Local cache for fast access
         self._cache: Dict[str, Dict[str, Any]] = {}
-        
+
     def get_gallery(self):
         # Check if we need to reload (every 30 seconds)
         if current_time - self._last_reload > 30:
@@ -223,7 +223,7 @@ sequenceDiagram
     participant API
     participant WebSocket
     participant Dashboard
-    
+
     Camera->>EdgeAI: RTSP Stream
     EdgeAI->>MediaMTX: FFmpeg Republish
     MediaMTX->>Dashboard: WebRTC/HLS
@@ -240,13 +240,13 @@ File: [ws.py](file:///Users/udy/rtos/final_project_demo/rts/api/routers/ws.py)
 @router.websocket("/ws/events")
 async def websocket_events(websocket: WebSocket):
     await websocket.accept()
-    
+
     async def on_event(event: dict):
         await websocket.send_json({
             "type": "face_event",
             "data": event
         })
-    
+
     # Register listener
     add_event_listener(on_event)
 ```
