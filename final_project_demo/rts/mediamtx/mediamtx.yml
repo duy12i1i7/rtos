@@ -1,0 +1,31 @@
+# MediaMTX Configuration
+# Receives republished stream from Edge AI
+
+###############################################
+# General settings
+logLevel: info
+logDestinations: [stdout]
+
+###############################################
+# RTSP server
+rtsp: yes
+rtspTransports: [tcp, udp]
+rtspAddress: :8554
+
+###############################################
+# WebRTC server
+webrtc: yes
+webrtcAddress: :8889
+webrtcAllowOrigins: ['*']
+
+###############################################
+# HLS server
+hls: yes
+hlsAddress: :8888
+hlsAllowOrigins: ['*']
+
+###############################################
+# Path settings
+paths:
+  all:
+  camera:

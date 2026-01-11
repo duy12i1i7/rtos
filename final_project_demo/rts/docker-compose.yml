@@ -1,0 +1,93 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: rts-redis
+    command: redis-server --appendonly yes --appendfsync everysec
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: rts-api
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./api:/app
+      - api_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  edge-ai:
+    build:
+      context: ./edge-ai
+      dockerfile: Dockerfile
+    container_name: rts-edge-ai
+    environment:
+      - RTSP_URL=${RTSP_URL:-rtsp://host.docker.internal:8554/camera}
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - WEBHOOK_URL=http://api:8000/api/events
+      - DETECTOR_BACKEND=${DETECTOR_BACKEND:-retinaface}
+      - RECOGNITION_MODEL=${RECOGNITION_MODEL:-ArcFace}
+      - UNKNOWN_ALERT_THRESHOLD=${UNKNOWN_ALERT_THRESHOLD:-0.6}
+      - FPS_LIMIT=${FPS_LIMIT:-10}
+    depends_on:
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    volumes:
+      - ./edge-ai:/app
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  mediamtx:
+    image: bluenviron/mediamtx:latest
+    container_name: rts-mediamtx
+    ports:
+      - "8554:8554"   # RTSP
+      - "8889:8889"   # WebRTC
+      - "8888:8888"   # HLS
+      - "8189:8189/udp"  # WebRTC ICE
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: rts-web
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    environment:
+      - VITE_API_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000
+
+volumes:
+  redis_data:
+  api_uploads:
